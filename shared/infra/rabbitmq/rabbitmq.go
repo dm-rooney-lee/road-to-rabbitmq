@@ -29,6 +29,29 @@ func NewClient(url string) (*Client, error) {
     return &Client{Conn: conn, Ch: ch}, nil
 }
 
+// ExchangeConfig configures exchange declaration. Zero values map to RabbitMQ defaults.
+type ExchangeConfig struct {
+    Type       string
+    Durable    bool
+    AutoDelete bool
+    Internal   bool
+    NoWait     bool
+    Args       amqp.Table
+}
+
+// ExchangeDeclare declares an exchange on the channel.
+func (c *Client) ExchangeDeclare(name string, cfg ExchangeConfig) error {
+    return c.Ch.ExchangeDeclare(
+        name,
+        cfg.Type,
+        cfg.Durable,
+        cfg.AutoDelete,
+        cfg.Internal,
+        cfg.NoWait,
+        cfg.Args,
+    )
+}
+
 // QueueDeclareConfig configures queue declaration. Zero values map to RabbitMQ defaults.
 type QueueDeclareConfig struct {
     Durable    bool
@@ -63,29 +86,6 @@ func (c *Client) QueueBind(name string, cfg QueueBindConfig) error {
     }
 
     return nil
-}
-
-// ExchangeConfig configures exchange declaration. Zero values map to RabbitMQ defaults.
-type ExchangeConfig struct {
-    Type       string
-    Durable    bool
-    AutoDelete bool
-    Internal   bool
-    NoWait     bool
-    Args       amqp.Table
-}
-
-// ExchangeDeclare declares an exchange on the channel.
-func (c *Client) ExchangeDeclare(name string, cfg ExchangeConfig) error {
-    return c.Ch.ExchangeDeclare(
-        name,
-        cfg.Type,
-        cfg.Durable,
-        cfg.AutoDelete,
-        cfg.Internal,
-        cfg.NoWait,
-        cfg.Args,
-    )
 }
 
 // PublishConfig configures message publishing. Zero values map to RabbitMQ defaults.

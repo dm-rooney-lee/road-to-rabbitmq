@@ -1,4 +1,4 @@
-package helloworld
+package main
 
 import (
 	"context"
@@ -10,11 +10,12 @@ import (
 	amqp "github.com/rabbitmq/amqp091-go"
 )
 
-func RunExample() {
+func main() {
 	client, err := rabbitmq.NewClient("amqp://guest:guest@localhost:5672/")
 	if err != nil {
 		log.Fatal(err)
 	}
+	defer client.Close()
 
 	queue, err := client.QueueDeclare("hello", rabbitmq.QueueDeclareConfig{
 		Durable: true,
@@ -40,7 +41,7 @@ func RunExample() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	log.Printf(" [x] Sent %s\n", body)
+	log.Printf("[x] Sent %s\n", body)
 
 	msgs, err := client.Consume(rabbitmq.ConsumeConfig{
 		Queue:   queue.Name,
@@ -55,11 +56,7 @@ func RunExample() {
 		for d := range msgs {
 			byteCh <- d.Body
 		}
-		close(byteCh)
 	}()
 
-	client.Close()
-	for d := range byteCh {
-		log.Printf("Received: %s\n", d)
-	}
+	log.Printf("Received: %s\n", <-byteCh)
 }
