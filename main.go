@@ -1,8 +1,9 @@
 package main
 
-import "road-to-rabbitmq/example/workqueues"
+import "road-to-rabbitmq/example/pubsub"
 
 func main() {
 	// helloworld.RunExample()
-	workqueues.RunExample()
+	// workqueues.RunExample()
+	pubsub.RunExample()
 }

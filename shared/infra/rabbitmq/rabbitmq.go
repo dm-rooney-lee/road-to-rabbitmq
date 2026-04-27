@@ -50,6 +50,44 @@ func (c *Client) QueueDeclare(name string, cfg QueueDeclareConfig) (amqp.Queue, 
     )
 }
 
+type QueueBindConfig struct {
+    Exchange string
+    Key      string
+    NoWait   bool
+    Args     amqp.Table
+}
+
+func (c *Client) QueueBind(name string, cfg QueueBindConfig) error {
+    if err := c.Ch.QueueBind(name, cfg.Key, cfg.Exchange, cfg.NoWait, cfg.Args); err != nil {
+        return fmt.Errorf("QueueBind: %w", err)
+    }
+
+    return nil
+}
+
+// ExchangeConfig configures exchange declaration. Zero values map to RabbitMQ defaults.
+type ExchangeConfig struct {
+    Type       string
+    Durable    bool
+    AutoDelete bool
+    Internal   bool
+    NoWait     bool
+    Args       amqp.Table
+}
+
+// ExchangeDeclare declares an exchange on the channel.
+func (c *Client) ExchangeDeclare(name string, cfg ExchangeConfig) error {
+    return c.Ch.ExchangeDeclare(
+        name,
+        cfg.Type,
+        cfg.Durable,
+        cfg.AutoDelete,
+        cfg.Internal,
+        cfg.NoWait,
+        cfg.Args,
+    )
+}
+
 // PublishConfig configures message publishing. Zero values map to RabbitMQ defaults.
 type PublishConfig struct {
     Exchange  string
