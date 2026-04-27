@@ -3,6 +3,6 @@ package main
 import "road-to-rabbitmq/example/workqueues"
 
 func main() {
-    // helloworld.RunExample()
-    workqueues.RunExample()
+	// helloworld.RunExample()
+	workqueues.RunExample()
 }
